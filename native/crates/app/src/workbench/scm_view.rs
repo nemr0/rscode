@@ -1298,7 +1298,13 @@ impl Workbench {
                         workbench.show_scm_secondary_commands(&groups, bounds.get(), window, cx);
                     }
                 }))
-                .child(gpui::canvas(move |element_bounds, _, _| measured.set(element_bounds), |_, _, _, _| {}).absolute().size_full());
+                .child(gpui::canvas(move |element_bounds, _, _| measured.set(element_bounds), |_, _, _, _| {}).absolute().size_full())
+                // button.ts `ButtonWithDropdown`: the dropdown button's title, in `getDefaultHoverDelegate('element')`.
+                .child(self.hover_target(
+                    gpui::SharedString::from(format!("scm-action-button-dropdown-hover-{handle}")),
+                    HoverContent::Text(crate::nls::localize_key(Some("vs/base/browser/ui/button/button#button dropdown more actions"), "More Actions...").into_owned()),
+                    HoverOptions::element(),
+                ));
             div().flex().h_full().items_center().child(div().w(px(1.)).h(px(16.)).bg(self.theme.color("button.separator").unwrap_or(foreground))).child(chevron)
         });
         // scmViewPane.ts `ListDelegate.getHeight`: the row is `DEFAULT_HEIGHT` 28 plus 8, the button centered in it.

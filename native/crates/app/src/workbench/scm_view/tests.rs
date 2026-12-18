@@ -230,8 +230,8 @@ fn the_repositories_rows_draw_inset_guides_and_more_actions(cx: &mut TestAppCont
 }
 
 /// scmViewPane.ts `SCMActionButton` (#1210): the action button's chevron opens `secondaryCommands`, a separator
-/// between groups and labels without their icons (menu.ts `stripIcons`), and an entry runs its own command with its own
-/// arguments, as git's share `git.commit`.
+/// between groups and labels without their icons (menu.ts `stripIcons`); its hover is button.ts `ButtonWithDropdown`'s
+/// "More Actions..."; and an entry runs its own command with its own arguments, as git's share `git.commit`.
 #[gpui::test]
 fn the_action_buttons_chevron_runs_a_secondary_command(cx: &mut TestAppContext) {
     use crate::menus::MenuAction;
@@ -253,6 +253,10 @@ fn the_action_buttons_chevron_runs_a_secondary_command(cx: &mut TestAppContext) 
     });
     cx.run_until_parked();
     let chevron = cx.debug_bounds("scm-action-button-dropdown-0").expect("the button draws its chevron");
+    cx.simulate_mouse_move(chevron.center(), None, gpui::Modifiers::none());
+    cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+    cx.run_until_parked();
+    assert_eq!(workbench.read_with(cx, |workbench, _| workbench.hovers.shown_text().map(str::to_owned)).as_deref(), Some("More Actions..."));
     cx.simulate_click(chevron.center(), gpui::Modifiers::none());
     cx.run_until_parked();
     workbench.read_with(cx, |workbench, _| {
